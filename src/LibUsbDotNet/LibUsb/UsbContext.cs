@@ -319,18 +319,23 @@ public class UsbContext : IUsbContext
             // Dispose managed state (managed objects).
         }
 
-        // Close any devices still open on this context.
-        foreach (var openDevice in OpenDevices)
+        // OpenDevices and context are null when the constructor threw,
+        // and the finalizer still runs on that partly constructed object.
+        if (OpenDevices != null)
         {
-            openDevice.Dispose();
-        }
+            // Close any devices still open on this context.
+            foreach (var openDevice in OpenDevices)
+            {
+                openDevice.Dispose();
+            }
 
-        OpenDevices.Clear();
+            OpenDevices.Clear();
+        }
 
         UnregisterHotPlug();
 
         // Dispose of underlying context handle.
-        context.Dispose();
+        context?.Dispose();
 
         IsDisposed = true;
     }
